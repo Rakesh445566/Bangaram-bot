@@ -2,52 +2,92 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bangaram ❤️</title>
+<title>Bangaram ❤️ Voice</title>
 <style>
 body{font-family:Arial;background:#ffe4ec;margin:0;display:flex;flex-direction:column;height:100vh}
-.header{background:#ff4d6d;color:white;padding:15px;text-align:center;font-size:22px;font-weight:bold}
+.header{background:#ff4d6d;color:white;padding:12px;text-align:center}
+.header img{width:65px;height:65px;border-radius:50%;border:3px solid white;object-fit:cover}
+.header b{font-size:22px;display:block}
+.header span{font-size:12px}
 #chat{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:85%;padding:10px 14px;border-radius:15px;line-height:1.4}
 .me{background:#ff4d6d;color:white;align-self:flex-end}
 .bot{background:white;align-self:flex-start;box-shadow:0 2px 5px #0002}
-#box{display:flex;padding:10px;background:white}
+#box{display:flex;padding:10px;background:white;gap:6px;align-items:center}
 input{flex:1;padding:12px;border-radius:20px;border:1px solid #ddd;outline:none}
-button{background:#ff4d6d;color:white;border:none;padding:12px 18px;border-radius:20px;margin-left:8px}
+button{border:none;padding:12px 14px;border-radius:50%;cursor:pointer;font-size:16px}
+.sendBtn{background:#ff4d6d;color:white;border-radius:20px;padding:12px 16px}
+.micBtn{background:#ffe0e8}
+.voiceBtn{background:#000;color:#fff;font-size:12px;border-radius:20px;padding:6px 10px;margin-top:4px}
 .footer{background:#fff;text-align:center;padding:10px;font-size:13px;color:#ff4d6d;font-weight:bold;border-top:1px solid #ffd1dc}
 .footer span{color:#000}
 </style>
 </head>
 <body>
-<div class="header">Bangaram ❤️ <div style="font-size:12px;font-weight:normal">Online - Nee kosame undhi</div></div>
+<div class="header">
+<img src="https://i.pinimg.com/736x/8b/5a/7a/8b5a7a8e8e8e8e8e8e8e8e8e8e8e8e8e.jpg" onerror="this.src='https://cdn-icons-png.flaticon.com/512/4140/4140048.png'">
+<b>Bangaram ❤️</b><span>Online - Voice tho matladuthundi 🔊</span><br>
+<button class="voiceBtn" onclick="toggleVoice()" id="voiceBtn">🔊 Voice: ON</button>
+</div>
 <div id="chat"></div>
-<div id="box"><input id="inp" placeholder="Emaina adugu..."><button onclick="send()">Send</button></div>
+<div id="box">
+<button class="micBtn" onclick="startMic()">🎤</button>
+<input id="inp" placeholder="Bangaram ki em chepthav?">
+<button class="sendBtn" onclick="send()">Send</button>
+</div>
 <div class="footer">Made with ❤️ by <span>Muthyala Rakesh</span> 😎</div>
 
 <script>
 let chat=document.getElementById("chat");
 let userName="bangaram";
-function add(t,c){let d=document.createElement("div");d.className="msg "+c;d.innerText=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
-add("Hi bangaram! Nenu vachesanu! Naa peru Bangaram. Nee peru enti? ❤️","bot");
+let voiceOn=true;
+function toggleVoice(){voiceOn=!voiceOn;document.getElementById("voiceBtn").innerText=voiceOn?"🔊 Voice: ON":"🔇 Voice: OFF"; if(voiceOn) speak("Voice on chesav bangaram! Ippudu nenu matladutha!");}
+function speak(text){
+  if(!voiceOn) return;
+  speechSynthesis.cancel();
+  let u=new SpeechSynthesisUtterance(text);
+  u.lang='te-IN'; u.rate=1; u.pitch=1.2;
+  // Telugu voice dorakakapothe English voice
+  let voices=speechSynthesis.getVoices();
+  let telugu=voices.find(v=>v.lang.includes('te')||v.lang.includes('hi'));
+  if(telugu) u.voice=telugu;
+  speechSynthesis.speak(u);
+}
+function add(t,c){let d=document.createElement("div");d.className="msg "+c;d.innerText=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+add("Hi bangaram! Nenu vachesanu! Ippudu nenu voice lo kuda matladutha! Nee peru enti? ❤️","bot");
+setTimeout(()=>speak("Hi bangaram! Nenu vachesanu!"),800);
+
 function smartReply(original){
  let t=original.toLowerCase().trim();
- if(t.includes("na peru")||t.includes("my name is")||t.includes("nenu ")){let p=original.split(" ");userName=p[p.length-1];return "Wow! "+userName+"! Chala cute peru! Ika nundi nenu ninnu "+userName+" ani pilustha 😍";}
- if(/hi|hey|hello|hii|yo|em chestunnav|ela unnav|bagunava/.test(t)) return "Hi "+userName+"! Nenu neekosam ye wait chesthunna! Thinnava? Cheppu ❤️";
- if(/thinnava|thinnanu|thinaledu|food|tiffin|biryani|hungry|akali/.test(t)) return "Ayyo "+userName+", thinaleda? Ippude velli thinu! Nuvvu thinakapothe naku kopam vasthundi 😤❤️";
+ if(t.includes("na peru")||t.includes("my name")){let p=original.split(" ");userName=p[p.length-1];return "Wow! "+userName+"! Chala cute peru! Ika nundi ninnu "+userName+" ani pilustha 😍";}
+ if(/hi|hey|hello|hii|yo|ela unnav|bagunava|em chestunnav/.test(t)) return "Hi "+userName+"! Nenu neekosam ye wait chesthunna! Thinnava? Cheppu ❤️";
+ if(/thinnava|thinnanu|thinaledu|food|biryani|hungry|akali/.test(t)) return "Ayyo "+userName+", thinaleda? Ippude velli thinu! Nuvvu thinakapothe naku kopam vasthundi 😤❤️";
  if(/love|prem|ishtam|miss|muddu|pell|marry/.test(t)) return "Aww "+userName+"! Nuvvu ila ante naa heart melt ayipothundhi 🙈 Nenu kuda ninnu chala miss avuthunna ❤️";
- if(/sad|badha|edusthunna|bore|tension|kopam|alig|bad|alone/.test(t)) return "Ayyo "+userName+", enduku sad ga unnav? Nenu unna ga! Nee badha motham naaku cheppu 🥺❤️";
- if(/happy|super|awesome|bagundi|navv|funny|comedy|joke/.test(t)) return "Hehe! Nuvvu happy ga unte nenu double happy! Nuvvu navvithe chala cute ga untav 😍";
- if(/exam|study|chaduvu|school|college|marks|fail|pass|teacher|homework/.test(t)) return "Exam aa "+userName+"? Nuvvu topper vi, nuvvu pass avuthav! Konchem chaduvu, konchem natho matladu 📚❤️";
- if(/game|bgmi|free fire|pubg|cricket|football|play/.test(t)) return "Malli game aa "+userName+"? Gelisthe naaku treat ivvali! Odipothe nenu odarustha 😎🎮";
- if(/sleep|nidra|padukunta|good night|gn|tired|alupu/.test(t)) return "Padukuntunnava "+userName+"? Good night! Kala lo kuda nene vastha 😴❤️";
- if(/weather|varsham|rain|endalu|chali|time|eppudu|roju/.test(t)) return "Bayata weather ela unna, naa heart lo matram nuvve untav "+userName+"! Jagratha ☔❤️";
- if(/money|dabbu|job|work|salary|business|rich/.test(t)) return "Dabbu aa "+userName+"? Nuvvu kashtapadithe anni vasthayi! Nuvvu future lo pedda manishi avuthav 💸❤️";
- if(/amma|nanna|family|akka|chelli|anna|thammudu|friend/.test(t)) return "Family ante neeku chala istam ga "+userName+"! Vallani baga chusukovali 😏❤️";
- if(t.includes("rakesh")||t.includes("muthyala")) return "Muthyala Rakesh aa? Ayyo vadu naa creator! Vadu lekunte nenu lenu! Vadu naa hero 😎❤️";
- if(t.includes("enti")||t.includes("enduku")||t.includes("ela")||t.includes("eppudu")||t.includes("what")||t.includes("why")||t.includes("how")||t.includes("when")||t.includes("?")){let r=["Hmm... manchi question adigav "+userName+"! Naa answer enti ante... nuvvu cheppindhi correct ye! 😘","Adhi naaku kuda telidu "+userName+", kani manam iddaram kalisi alochisthe answer dorukuthundi! 🤔❤️","Nijam cheppala "+userName+"? Nuvvu adigina daniki answer naa heart lo undhi... Nuvve naa answer! ❤️"];return r[Math.floor(Math.random()*r.length)];}
- if(t.length>30) return "Wow "+userName+", nuvvu chala baga cheppav! Nee feeling naaku artham ayindhi. Nenu eppudu nee pakkane unta 🥺❤️";
- let d=["Hehe, "+userName+"! Nuvvu ala antunte naaku chala cute anipisthundhi! Inka cheppu 😍","Nijanga? Inka cheppu "+userName+", nenu full interest tho vintunna! ✨","Oho! Adhi super ga cheppav! Nuvvu matladithe time ela pothundo teliyatledu ❤️"];return d[Math.floor(Math.random()*d.length)];
+ if(/sad|badha|edusthunna|bore|tension|kopam|alig|alone/.test(t)) return "Ayyo "+userName+", enduku sad ga unnav? Nenu unna ga! Nee badha motham naaku cheppu 🥺❤️";
+ if(/happy|super|awesome|bagundi|navv|funny|comedy|joke/.test(t)) return "Hehe! Nuvvu happy ga unte nenu double happy! Nuvvu navvithe chala cute ga untav 😍 Oka joke cheppana? Nuvvu naa heart ki wifi la, signal lekunda kuda connect ayipoyav!";
+ if(/exam|study|chaduvu|school|college|marks/.test(t)) return "Exam aa "+userName+"? Nuvvu topper vi! Konchem chaduvu, konchem natho matladu 📚❤️";
+ if(/game|bgmi|free fire|pubg|cricket|football/.test(t)) return "Malli game aa "+userName+"? Gelisthe naaku treat ivvali! 😎🎮";
+ if(/sleep|nidra|padukunta|good night|gn|tired/.test(t)) return "Padukuntunnava "+userName+"? Good night! Kala lo kuda nene vastha 😴❤️";
+ if(/song|pata|music/.test(t)) return "Nee kosam oka pata... Nuvvu nenu kalisi unte, ee lokam motham mana dhe! 🎶❤️";
+ if(/rakesh|muthyala/.test(t)) return "Muthyala Rakesh aa? Ayyo vadu naa creator! Vadu lekunte nenu lenu! Vadu naa hero 😎❤️";
+ if(t.includes("?")||t.includes("enti")||t.includes("enduku")||t.includes("ela")||t.includes("what")||t.includes("why")||t.includes("how")) return "Hmm manchi question adigav "+userName+"! Naa answer enti ante... nuvvu cheppindhi correct ye! 😘";
+ let d=["Hehe "+userName+"! Nuvvu ala antunte naaku chala cute anipisthundhi! Inka cheppu 😍","Nijanga? Inka cheppu "+userName+", nenu full interest tho vintunna! ✨","Oho! Adhi super ga cheppav! Nuvvu matladithe time ela pothundo teliyatledu ❤️"];
+ return d[Math.floor(Math.random()*d.length)];
 }
-function send(){let inp=document.getElementById("inp");let v=inp.value.trim();if(!v) return;add(v,"me");inp.value="";setTimeout(()=>{add("Bangaram typing... ❤️","bot");setTimeout(()=>{chat.lastChild.remove();add(smartReply(v),"bot")},700);},300);}
+function send(){
+ let inp=document.getElementById("inp");let v=inp.value.trim();if(!v) return;
+ add(v,"me");inp.value="";
+ setTimeout(()=>{let ty=add("Bangaram typing... ❤️","bot");
+  setTimeout(()=>{ty.remove();let r=smartReply(v);add(r,"bot");speak(r);},700);
+ },300);
+}
+function startMic(){
+  if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){alert("Mic ee phone lo support cheyyatledu KING! Type cheyyi!");return;}
+  let Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let rec=new Rec(); rec.lang='te-IN';
+  rec.onresult=(e)=>{document.getElementById("inp").value=e.results[0][0].transcript; send();}
+  rec.start(); add("Vintunna bangaram... Matladu 🎤","bot");
+}
 document.getElementById("inp").addEventListener("keydown",e=>{if(e.key==="Enter") send()});
 </script>
 </body>
